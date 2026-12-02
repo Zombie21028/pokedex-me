@@ -4,6 +4,11 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#d8322c">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Pokédex ME">
+<meta name="format-detection" content="telephone=no">
 <meta name="description" content="Pokédex ME — สมุดสะสม Pokémon ส่วนตัว ครบ National Dex 1025 ชนิด และ Pokédex รายภาคทุกเกมหลัก ตั้งแต่ Red/Green ถึง Legends: Z-A">
 <title>Pokédex ME</title>
 <link rel="icon" href="icon.svg" type="image/svg+xml">
@@ -16,15 +21,20 @@
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
+<div id="bootlid" aria-hidden="true"><div class="half top"><span class="lens big"><i></i></span><span class="lights"><i class="l1"></i><i class="l2"></i><i class="l3"></i></span><b>POKéDEX ME</b></div><div class="hinge"><span></span></div><div class="half bottom"><small>TAP TO START</small></div></div>
+<div id="wipe" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+<div class="topbar">
 <header class="lid">
   <a class="brand" href="#/home" aria-label="Pokédex ME หน้าแรก">
     <span class="lens" aria-hidden="true"><i></i></span>
     <span class="lights" aria-hidden="true"><i class="l1"></i><i class="l2"></i><i class="l3"></i></span>
     <span class="logo">POKéDEX<b>ME</b></span>
   </a>
+  <button class="snd" id="snd" type="button" aria-label="เสียง"></button>
   <a class="trainer-chip" href="#/trainer" id="trainer-chip"></a>
 </header>
 <nav class="tabs" id="tabs" aria-label="เมนูหลัก"></nav>
+</div>
 <main id="main" tabindex="-1"><div class="boot"><span class="blink">▶</span> กำลังเปิด Pokédex…</div></main>
 <footer class="foot">
   <p>Pokédex ME · โปรเจกต์แฟนเมด ไม่เกี่ยวข้องกับเจ้าของลิขสิทธิ์ · Pokémon © Nintendo / Creatures / GAME FREAK</p>
