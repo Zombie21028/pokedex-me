@@ -179,7 +179,18 @@ function render(scrollTop) {
   else { main.innerHTML = w + renderDexPage(); bindDex(); renderList(true); }
   document.title = {home: 'Pokédex ME', national: 'National Dex · Pokédex ME', box: 'My Box · Pokédex ME', trainer: 'Trainer · Pokédex ME', save: 'Save · Pokédex ME', game: (game(route.id)?.name || '') + ' · Pokédex ME'}[route.name];
   if (scrollTop) window.scrollTo(0, 0);
+  watchScene();
 }
+// pause the sky/cloud/bird loops while the scene is scrolled away (saves battery on iPad)
+let sceneIO;
+function watchScene() {
+  sceneIO?.disconnect();
+  const sc = main.querySelector('.scene');
+  if (!sc || !('IntersectionObserver' in window)) return;
+  sceneIO = new IntersectionObserver(es => es.forEach(e => sc.classList.toggle('off', !e.isIntersecting)));
+  sceneIO.observe(sc);
+}
+document.addEventListener('visibilitychange', () => document.documentElement.classList.toggle('idle', document.hidden));
 
 // ---------- home ----------
 function dailyId(offset = 0) {
