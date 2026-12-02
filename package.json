@@ -1,0 +1,13 @@
+{
+  "name": "pokedex-me",
+  "private": true,
+  "license": "GPL-3.0-only",
+  "type": "module",
+  "scripts": {
+    "start": "node scripts/serve.mjs",
+    "build": "node scripts/build-data.mjs",
+    "refresh": "node scripts/build-data.mjs --refresh",
+    "icons": "node scripts/make-icons.mjs",
+    "test": "node --test tests/core.test.mjs"
+  }
+}

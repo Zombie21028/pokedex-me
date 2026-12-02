@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#d8322c">
+<meta name="description" content="Pokédex ME — สมุดสะสม Pokémon ส่วนตัว ครบ National Dex 1025 ชนิด และ Pokédex รายภาคทุกเกมหลัก ตั้งแต่ Red/Green ถึง Legends: Z-A">
+<title>Pokédex ME</title>
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="preconnect" href="https://raw.githubusercontent.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@400;600&family=Pixelify+Sans:wght@400;600&family=Press+Start+2P&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="lid">
+  <a class="brand" href="#/home" aria-label="Pokédex ME หน้าแรก">
+    <span class="lens" aria-hidden="true"><i></i></span>
+    <span class="lights" aria-hidden="true"><i class="l1"></i><i class="l2"></i><i class="l3"></i></span>
+    <span class="logo">POKéDEX<b>ME</b></span>
+  </a>
+  <a class="trainer-chip" href="#/trainer" id="trainer-chip"></a>
+</header>
+<nav class="tabs" id="tabs" aria-label="เมนูหลัก"></nav>
+<main id="main" tabindex="-1"><div class="boot"><span class="blink">▶</span> กำลังเปิด Pokédex…</div></main>
+<footer class="foot">
+  <p>Pokédex ME · โปรเจกต์แฟนเมด ไม่เกี่ยวข้องกับเจ้าของลิขสิทธิ์ · Pokémon © Nintendo / Creatures / GAME FREAK</p>
+  <p>ข้อมูล: <a href="https://github.com/PokeAPI/pokeapi" target="_blank" rel="noopener">PokeAPI</a> · <a href="https://github.com/kwsch/PKHeX" target="_blank" rel="noopener">PKHeX</a> · ภาพ: <a href="https://github.com/PokeAPI/sprites" target="_blank" rel="noopener">PokeAPI/sprites</a></p>
+</footer>
+<dialog id="sheet" aria-labelledby="sheet-title"></dialog>
+<div id="toast" role="status" aria-live="polite"></div>
+<input type="file" id="file" accept="application/json,.json" hidden>
+<script type="module" src="app.js"></script>
+</body>
+</html>
