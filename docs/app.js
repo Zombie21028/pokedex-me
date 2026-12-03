@@ -1,3 +1,4 @@
+import {watch as playGifs} from './gifplay.js';
 import {STORAGE_KEY, SETTINGS_KEY, SPRITE_BASE, esc, uid, pad, index, gameEntries, formsInGame, caughtSet, countIn, matches, parseBackup, mergeRecords, backup, loadRecords, spriteUrls} from './core.js';
 import {sfx, cry, setEnabled, stopCry} from './sfx.js';
 
@@ -44,6 +45,7 @@ const GEN_INFO = {1: 'Kanto · Game Boy', 2: 'Johto · Game Boy Color', 3: 'Hoen
 const GENDER = {male: 'ตัวผู้ ♂', female: 'ตัวเมีย ♀', genderless: 'ไม่มีเพศ', unknown: 'ไม่ระบุ'};
 const LIGHT = new Set(['white', 'white-2', 'yellow', 'silver', 'soulsilver', 'lets-go-pikachu']);
 const REDUCED = matchMedia('(prefers-reduced-motion: reduce)').matches;
+playGifs(document.body, {still: REDUCED}); // Showdown sprites play on canvas (iPad Safari freezes <img> GIFs)
 
 // ---------- state ----------
 const $ = s => document.querySelector(s);
@@ -343,7 +345,13 @@ function filtered() {
   const ctx = dexContext();
   const q = view.query.trim();
   const out = [];
-  for (const e of ctx.entries) {
+  let pool = ctx.entries;
+  // searching inside a game: also find species that exist in the game but sit outside the regional dex (e.g. Jirachi in BDSP)
+  if (q && ctx.g && ctx.tab !== 'national') {
+    const inTab = new Set(pool.map(e => e.id));
+    pool = pool.concat(gameEntries(D, ctx.g, 'national').filter(e => !inTab.has(e.id)).map(e => ({...e, extra: true})));
+  }
+  for (const e of pool) {
     const s = sp(e.id);
     if (view.gen && s.g !== +view.gen) continue;
     if (q && !matches(s, q, records)) continue;
@@ -368,7 +376,7 @@ function slot(e, ctx, i = 0) {
   const have = f ? ctx.formSet.has(key) : ctx.set.has(s.id);
   const shiny = f ? ctx.formShiny.has(key) : ctx.shinySet.has(s.id);
   const t = (f || s.f[0]).t;
-  const num = ctx.g && ctx.tab !== 'national' && !(ctx.tab === 'all' && ctx.g.dx.length > 1) ? String(e.num).padStart(3, '0') : pad(s.id);
+  const num = ctx.g && !e.extra && ctx.tab !== 'national' && !(ctx.tab === 'all' && ctx.g.dx.length > 1) ? String(e.num).padStart(3, '0') : pad(s.id);
   const sub = f && f.i !== s.id ? `<span class="fm">${esc(formLabel(s, f))}</span>` : '';
   return `<div class="slot ${have ? 'caught' : 'missing'}${shiny ? ' shiny' : ''}" data-id="${s.id}" ${f ? `data-form="${f.i}"` : ''} style="--i:${i % 24};--tc:${TYPE_COLORS[typeName(t[0])]}" role="button" tabindex="0" aria-label="${esc(s.n)}${have ? ' จับแล้ว' : ' ยังไม่ได้จับ'}">
     <span class="no">#${num}</span><span class="pic">${img(s, f, f && f.i !== s.id ? null : ctx.g, false, 'spr', '')}</span>
@@ -701,12 +709,22 @@ function drawImport() {
 }
 $('#file').addEventListener('change', async e => {
   const f = e.target.files[0];
-  e.target.value = '';
   if (!f) return;
+  let text;
+  // read BEFORE clearing the input: Safari/Chrome drop access to the file once value is reset
+  try { text = await f.text(); } catch (err) { sfx.error(); toast('อ่านไฟล์ไม่ได้: ' + err.message); return; }
+  finally { e.target.value = ''; }
   try {
-    const parsed = parseBackup(await f.text(), D);
+    const parsed = parseBackup(text, D);
+    if (!records.length) {
+      // nothing saved yet: import straight away, no extra step
+      blocked = false;
+      if (persist(parsed.records)) { pendingImport = null; warning = ''; render(); sfx.save(); toast(`นำเข้า ${parsed.records.length} รายการแล้ว`); }
+      return;
+    }
     pendingImport = {records: parsed.records, name: f.name};
     if (route.name !== 'save') location.hash = '#/save'; else drawImport();
+    setTimeout(() => $('#impbox')?.scrollIntoView({block: 'center', behavior: REDUCED ? 'auto' : 'smooth'}), 80);
   } catch (err) { sfx.error(); toast('นำเข้าไม่ได้: ' + err.message); }
 });
 

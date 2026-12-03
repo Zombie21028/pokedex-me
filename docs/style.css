@@ -34,7 +34,7 @@ body{margin:0;min-height:100vh;min-height:100dvh;color:var(--paper);font:16px/1.
 body::before{content:'';position:fixed;inset:-64px;z-index:-1;pointer-events:none;
   background-image:linear-gradient(45deg,var(--night-2) 25%,transparent 25%,transparent 75%,var(--night-2) 75%),linear-gradient(45deg,var(--night-2) 25%,transparent 25%,transparent 75%,var(--night-2) 75%);
   background-size:32px 32px;background-position:0 0,16px 16px}
-img.spr,.pxart{image-rendering:pixelated;image-rendering:crisp-edges;-webkit-user-drag:none;user-select:none;-webkit-user-select:none}
+img.spr,canvas.spr,.pxart{image-rendering:pixelated;image-rendering:crisp-edges;-webkit-user-drag:none;user-select:none;-webkit-user-select:none}
 a{color:inherit}
 button,input,select,textarea{font:inherit;color:inherit}
 button,a,.slot{touch-action:manipulation}
@@ -171,7 +171,7 @@ textarea.input{min-height:76px;resize:vertical}
 .badge-tod{position:absolute;left:16px;top:14px;z-index:3;padding:6px 8px;background:rgba(28,27,38,.82);color:var(--gold);font:9px/1.4 var(--f-px)}
 .enc{position:absolute;inset:0;z-index:2}
 .foe{position:absolute;right:14%;bottom:96px;display:flex;flex-direction:column;align-items:center}
-.foe img{position:relative;z-index:1;max-width:170px;max-height:150px;min-width:96px;min-height:96px;object-fit:contain;transform-origin:bottom;transform:scale(1.6);margin-bottom:-6px;animation:appear .6s steps(6) both,idle 1.1s steps(2) .6s infinite}
+.foe .anim{position:relative;z-index:1;max-width:170px;max-height:150px;min-width:96px;min-height:96px;object-fit:contain;transform-origin:bottom;transform:scale(1.6);margin-bottom:-6px;animation:appear .6s steps(6) both,idle 1.1s steps(2) .6s infinite}
 @keyframes idle{50%{translate:0 -5px}}
 .foe .plat{width:200px;height:28px;margin-top:-12px;background:#7bbf5a;box-shadow:0 0 0 4px #4f8f3a,inset 0 -6px 0 #5e9f45;clip-path:polygon(10% 0,90% 0,100% 30%,100% 70%,90% 100%,10% 100%,0 70%,0 30%)}
 .tod-night .foe .plat{background:#4b7a4a;box-shadow:0 0 0 4px #2f5530,inset 0 -6px 0 #3b6239}
@@ -358,9 +358,10 @@ dialog#sheet::backdrop{background:rgba(12,12,22,.75)}
 .st-flying{--a:#a8c8f8;--b:#d0e2fb;--g:#e8f1fd;--gp:#ffffff;--ge:#b8cbe6}
 .st-fighting{--a:#e88a6a;--b:#f3b49a;--g:#b58a5a;--gp:#c99d6b;--ge:#8a6a40}
 .st-bug{--a:#c9e08a;--b:#e0eeb3;--g:#7fae3a;--gp:#94c24a;--ge:#5e8a2a}
-.stage img.anim{position:relative;z-index:1;max-width:210px;max-height:170px;min-width:120px;min-height:120px;object-fit:contain;transform-origin:bottom;transform:scale(1.5);margin-bottom:6px}
-.stage img.anim{animation:idle 1.1s steps(2) infinite}
-.sheet.first .stage img.anim{animation:appear .6s steps(6) both,idle 1.1s steps(2) .6s infinite}
+.stage .anim{position:relative;z-index:1;max-width:210px;max-height:170px;min-width:120px;min-height:120px;object-fit:contain;transform-origin:bottom;transform:scale(1.5);margin-bottom:6px}
+.stage .anim{animation:idle 1.1s steps(2) infinite}
+.sheet.first .stage .anim{animation:appear .6s steps(6) both,idle 1.1s steps(2) .6s infinite}
+.foe .anim.live,.stage .anim.live,.sheet.first .stage .anim.live{animation:idle 1.1s steps(2) infinite}
 .stage .plat{width:200px;height:26px;margin-top:-14px;background:var(--gp);box-shadow:0 0 0 4px var(--ge),inset 0 -6px 0 rgba(0,0,0,.15);clip-path:polygon(10% 0,90% 0,100% 30%,100% 70%,90% 100%,10% 100%,0 70%,0 30%)}
 .stage .shinybtn{position:absolute;right:8px;top:8px;z-index:2;margin:0}
 .stage .crybtn{position:absolute;left:8px;top:8px;z-index:2;margin:0}
@@ -401,7 +402,7 @@ dialog#sheet::backdrop{background:rgba(12,12,22,.75)}
 /* ---------- trainer ---------- */
 .tcard{display:grid;grid-template-columns:170px minmax(0,1fr);gap:18px;padding:18px;background:linear-gradient(135deg,#ffe9a8 0 50%,#ffdf86 50%)}
 .avatar{display:grid;place-items:end center;height:170px;padding-bottom:10px;background:linear-gradient(#bfe3f2 0 60%,#8fd06f 60%);box-shadow:var(--border);overflow:hidden}
-.avatar img{max-width:150px;max-height:120px;min-width:96px;min-height:96px;object-fit:contain;transform:scale(1.25);transform-origin:bottom}
+.avatar img,.avatar .anim{max-width:150px;max-height:120px;min-width:96px;min-height:96px;object-fit:contain;transform:scale(1.25);transform-origin:bottom}
 .tname{display:flex;gap:8px;align-items:end;margin-bottom:12px}.tname .field{flex:1}
 .tcard dl{display:grid;grid-template-columns:auto 1fr;gap:6px 18px;margin:0;align-content:start}
 .tcard dt{font:10px/2 var(--f-px);color:#7a5c12}
@@ -480,7 +481,7 @@ dialog#sheet::backdrop{background:rgba(12,12,22,.75)}
   .hud{top:42px;left:10px;min-width:0;max-width:58%;padding:8px 10px}
   .hud b{font-size:10px}
   .foe{right:5%;bottom:132px}
-  .foe img{transform:scale(1.2)}
+  .foe .anim{transform:scale(1.2)}
   .foe .plat{width:140px}
   .dialog{flex-direction:column;gap:6px;padding:10px 12px}
   .dialog .tw{font-size:15px;min-height:2.6em}
@@ -525,7 +526,7 @@ dialog#sheet::backdrop{background:rgba(12,12,22,.75)}
   .sheet-bar{padding-left:10px}
   .mon{grid-template-columns:1fr;gap:14px;padding:14px}
   .stage{height:230px}
-  .stage img.anim{transform:scale(1.35)}
+  .stage .anim{transform:scale(1.35)}
   .grid2{grid-template-columns:1fr}
   .span2{grid-column:auto}
   .kv .span2{grid-column:span 2}
