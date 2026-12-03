@@ -45,7 +45,9 @@ const GEN_INFO = {1: 'Kanto · Game Boy', 2: 'Johto · Game Boy Color', 3: 'Hoen
 const GENDER = {male: 'ตัวผู้ ♂', female: 'ตัวเมีย ♀', genderless: 'ไม่มีเพศ', unknown: 'ไม่ระบุ'};
 const LIGHT = new Set(['white', 'white-2', 'yellow', 'silver', 'soulsilver', 'lets-go-pikachu']);
 const REDUCED = matchMedia('(prefers-reduced-motion: reduce)').matches;
-playGifs(document.body, {still: REDUCED}); // Showdown sprites play on canvas (iPad Safari freezes <img> GIFs)
+// Showdown sprites play on canvas (iPad Safari freezes <img> GIFs). Always animate: Windows tweaks like
+// AtlasOS turn on prefers-reduced-motion, which froze the sprite on PC; <img> GIFs never obeyed it either.
+playGifs(document.body);
 
 // ---------- state ----------
 const $ = s => document.querySelector(s);

@@ -1,5 +1,5 @@
 // Offline support: app shell is network-first (so updates arrive), sprites/fonts are cache-first.
-const SHELL = 'pdx-shell-v4', ART = 'pdx-art-v1';
+const SHELL = 'pdx-shell-v5', ART = 'pdx-art-v1';
 const FILES = ['sfx.js', 'gifplay.js', './', 'index.html', 'style.css', 'app.js', 'core.js', 'data.json', 'icon.svg', 'icon-192.png', 'manifest.webmanifest'];
 self.addEventListener('install', e => { e.waitUntil(caches.open(SHELL).then(c => c.addAll(FILES)).then(() => self.skipWaiting())); });
 self.addEventListener('activate', e => { e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => ![SHELL, ART].includes(k)).map(k => caches.delete(k)))).then(() => self.clients.claim())); });
