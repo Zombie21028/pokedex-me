@@ -474,6 +474,7 @@ function quick(id, formId, el) {
   const forms = formsInGame(D, s, g.id);
   const rec = {uid: uid(), speciesId: id, game: g.id, formId: formId || (forms[0] || s.f[0]).i, customForm: '', gender: defaultGender(s), shiny: false, nickname: '', notes: '', caughtAt: today(), caughtTime: nowTime(), createdAt: new Date().toISOString()};
   if (!persist([...records, rec])) return;
+  s3Catch = true; s3Send(s, records.filter(r => r.speciesId === id).sort((a, b) => (b.caughtAt + (b.caughtTime || '')).localeCompare(a.caughtAt + (a.caughtTime || ''))));
   sfx.catch();
   el?.classList.add('busy');
   catchFx(el, false, () => {
@@ -491,15 +492,16 @@ let mon = null;
 function contextGameId() { return route.name === 'game' ? route.id : (settings.lastGame && game(settings.lastGame) ? settings.lastGame : D.games.at(-3).id); }
 // 2026-12-06: ARTHUR S3 board POKEDEX page — the Pokemon open here is shown on the board (via ntfy; the board
 // listens only while its POKEDEX page is open). Off until this device opened the link once: ?s3=<topic>.
-let s3Last = '';
+let s3Last = '', s3Catch = false;   // 2026-12-07: s3Catch = the next send is a fresh catch -> the board plays the throw animation
 function s3Fold(t) { return String(t || '').normalize('NFKD').replace(/[^\x20-\x7e]/g, '').toUpperCase().replace(/[^A-Z0-9:'.&!-]+/g, '_').replace(/^_+|_+$/g, '').slice(0, 22); }
 function s3Send(s, mine) {
   const topic = settings.s3topic; if (!topic) return;
   const r = mine[0], sx = r ? ({male: 'M', female: 'F', genderless: 'N'}[r.gender] || 'U') : '';
   const msg = `PKDX1 id=${s.id} f=${r ? r.formId : s.id} c=${r ? 1 : 0}` + (r ? ` s=${sx} n=${mine.length} g=${s3Fold(game(r.game)?.name || r.game)} d=${r.caughtAt || ''}` : '');
-  if (msg === s3Last) return;
+  const fresh = s3Catch && !!r; s3Catch = false;
+  if (msg === s3Last && !fresh) return;
   s3Last = msg;
-  fetch('https://ntfy.sh/' + encodeURIComponent(topic), {method: 'POST', body: msg}).catch(() => { s3Last = ''; });
+  fetch('https://ntfy.sh/' + encodeURIComponent(topic), {method: 'POST', body: fresh ? msg + ' a=catch' : msg}).catch(() => { s3Last = ''; });
 }
 function openMon(id, opts = {}) {
   mon = {id, game: contextGameId(), shiny: !!opts.shiny, editing: null, form: opts.form || null, delArm: null};
@@ -617,6 +619,7 @@ sheet.addEventListener('submit', e => {
   if (!persist(next)) { $('#rf-err').textContent = 'บันทึกไม่สำเร็จ'; return; }
   const wasEdit = !!mon.editing;
   mon.editing = null;
+  if (!wasEdit) s3Catch = true;
   if (wasEdit) sfx.save(); else if (rec.shiny) { sfx.catch(); setTimeout(() => sfx.shiny(), 2500); } else sfx.catch();
   drawMon(); afterChange(s.id);
   sheet.querySelector('.stage')?.classList.add('caught-fx');
