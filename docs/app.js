@@ -489,6 +489,18 @@ function updateHeadCount() { const h = $('#dexhead'); if (h) h.innerHTML = dexHe
 // ---------- species sheet ----------
 let mon = null;
 function contextGameId() { return route.name === 'game' ? route.id : (settings.lastGame && game(settings.lastGame) ? settings.lastGame : D.games.at(-3).id); }
+// 2026-12-06: ARTHUR S3 board POKEDEX page — the Pokemon open here is shown on the board (via ntfy; the board
+// listens only while its POKEDEX page is open). Off until this device opened the link once: ?s3=<topic>.
+let s3Last = '';
+function s3Fold(t) { return String(t || '').normalize('NFKD').replace(/[^\x20-\x7e]/g, '').toUpperCase().replace(/[^A-Z0-9:'.&!-]+/g, '_').replace(/^_+|_+$/g, '').slice(0, 22); }
+function s3Send(s, mine) {
+  const topic = settings.s3topic; if (!topic) return;
+  const r = mine[0], sx = r ? ({male: 'M', female: 'F', genderless: 'N'}[r.gender] || 'U') : '';
+  const msg = `PKDX1 id=${s.id} f=${r ? r.formId : s.id} c=${r ? 1 : 0}` + (r ? ` s=${sx} n=${mine.length} g=${s3Fold(game(r.game)?.name || r.game)} d=${r.caughtAt || ''}` : '');
+  if (msg === s3Last) return;
+  s3Last = msg;
+  fetch('https://ntfy.sh/' + encodeURIComponent(topic), {method: 'POST', body: msg}).catch(() => { s3Last = ''; });
+}
 function openMon(id, opts = {}) {
   mon = {id, game: contextGameId(), shiny: !!opts.shiny, editing: null, form: opts.form || null, delArm: null};
   drawMon(true);
@@ -502,6 +514,7 @@ function drawMon(first) {
   const viewGame = route.name === 'game' ? game(route.id) : null;
   const shownForm = mon.form ? s.f.find(f => f.i === mon.form) : null;
   const mine = records.filter(r => r.speciesId === s.id).sort((a, b) => (b.caughtAt + (b.caughtTime || '')).localeCompare(a.caughtAt + (a.caughtTime || '')));
+  s3Send(s, mine);
   const regional = [];
   if (viewGame) for (const k of [...viewGame.dx, ...viewGame.sub]) { const hit = D.dexes[k].e.find(x => x[1] === s.id); if (hit) regional.push(`${D.dexes[k].n} #${String(hit[0]).padStart(3, '0')}`); }
   const inGames = D.games.filter(gg => D.support[gg.fam]?.[s.id]);
@@ -756,6 +769,12 @@ function openLid() {
 }
 async function boot() {
   readSettings();
+  { const q = new URLSearchParams(location.search), t = q.get('s3');   // one-time link: ?s3=<topic> (off: ?s3=off)
+    if (t !== null && /^[A-Za-z0-9_-]{0,64}$/.test(t)) {
+      if (t && t !== 'off') settings.s3topic = t; else delete settings.s3topic;
+      writeSettings(); history.replaceState(null, '', location.pathname + location.hash);
+      setTimeout(() => toast(settings.s3topic ? 'เชื่อมบอร์ด ARTHUR S3 แล้ว — เปิดหน้า POKEDEX บนบอร์ด แล้วกดดูโปเกมอนได้เลย' : 'ปิดการส่งไปบอร์ด S3 แล้ว'), 800);
+    } }
   try {
     const r = await fetch('data.json');
     if (!r.ok) throw Error(r.status);
