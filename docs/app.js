@@ -53,7 +53,7 @@ playGifs(document.body);
 const $ = s => document.querySelector(s);
 const main = $('#main'), sheet = $('#sheet');
 let D, IX, records = [], blocked = false, warning = '';
-const settings = {trainer: 'TRAINER', shadow: false, list: false, lastGame: '', sound: true};
+const settings = {trainer: 'TRAINER', shadow: false, list: false, lastGame: '', sound: true, art: false};   // art: big pictures = official artwork (still) instead of 3D
 const view = {query: '', type: '', gen: '', status: 'all', forms: false, shown: 0};
 let route = {name: 'home'};
 let currentList = [], currentCtx = null, observer = null, encounter = null;
@@ -80,6 +80,10 @@ function img(species, form, g, shiny, cls = 'spr', alt = '', eager = false) {
 }
 function animImg(species, form, g, shiny, cls = 'spr anim', alt = '') {
   const pid = form && form.i !== species.id ? form.p : species.id;
+  if (settings.art) {   // 2026-12-07 ART mode: the anime-style official artwork, a still picture (3D mode = the moving Showdown sprite)
+    const a = `${SPRITE_BASE}other/official-artwork/`, urls = [`${a}${shiny ? 'shiny/' : ''}${pid}.png`, `${a}${pid}.png`, `${SPRITE_BASE}other/home/${shiny ? 'shiny/' : ''}${pid}.png`, ...spriteUrls(species, form, g, shiny)];
+    return `<img class="${cls.replace('anim', 'art')}" src="${urls[0]}" data-fb="${esc(urls.slice(1).join('|'))}" alt="${esc(alt)}" decoding="async">`;
+  }
   const urls = [`${SPRITE_BASE}other/showdown/${shiny ? 'shiny/' : ''}${pid}.gif`, ...spriteUrls(species, form, g, shiny)];
   return `<img class="${cls}" src="${urls[0]}" data-fb="${esc(urls.slice(1).join('|'))}" alt="${esc(alt)}" decoding="async">`;
 }
@@ -163,10 +167,17 @@ function tabs() {
   const cur = route.name === 'game' ? 'home' : route.name;
   $('#tabs').innerHTML = items.map(([k, href, ic, label]) => `<a class="tab" href="${href}" ${cur === k ? 'aria-current="page"' : ''}>${icon(ic)}<span>${label}</span>${k === 'box' && owned ? `<span class="num">${owned}</span>` : ''}</a>`).join('');
   $('#trainer-chip').innerHTML = `<span class="ball">${ballOn}</span><span>${esc(settings.trainer)}<small>จับแล้ว ${owned} / ${D.species.length}</small></span>`;
+  $('#art').textContent = settings.art ? 'ART' : '3D';
+  $('#art').setAttribute('aria-label', settings.art ? 'โหมดภาพวาด (กดเพื่อเปลี่ยนเป็น 3D)' : 'โหมด 3D (กดเพื่อเปลี่ยนเป็นภาพวาด)');
   $('#snd').innerHTML = icon(settings.sound ? 'on' : 'off');
   $('#snd').setAttribute('aria-pressed', settings.sound);
   $('#snd').setAttribute('aria-label', settings.sound ? 'ปิดเสียง' : 'เปิดเสียง');
 }
+$('#art').addEventListener('click', () => {
+  settings.art = !settings.art; writeSettings(); sfx.blip();
+  const y = scrollY; render(); scrollTo(0, y); if (mon) drawMon();
+  toast(settings.art ? 'โหมดภาพวาด — ภาพนิ่งสวย ๆ' : 'โหมด 3D — ภาพเคลื่อนไหว');
+});
 $('#snd').addEventListener('click', () => {
   settings.sound = !settings.sound; setEnabled(settings.sound); writeSettings(); tabs();
   if (settings.sound) sfx.select();
@@ -201,7 +212,7 @@ function dailyId(offset = 0) {
   const d = new Date(), seed = d.getFullYear() * 400 + d.getMonth() * 32 + d.getDate() + offset * 7919;
   let x = seed;
   x = (x ^ 61) ^ (x >>> 16); x = (x + (x << 3)) >>> 0; x ^= x >>> 4; x = Math.imul(x, 0x27d4eb2d) >>> 0; x ^= x >>> 15;
-  return (x % D.species.length) + 1;
+  return ((x >>> 0) % D.species.length) + 1;   // 2026-12-07: >>> 0 — the xor made x negative on some days (HOME crashed: no Pokemon -324)
 }
 function encounterHtml() {
   const s = sp(encounter.id), shiny = encounter.shiny;

@@ -85,6 +85,14 @@ button{cursor:pointer}
 .snd{margin-left:auto;display:grid;place-items:center;width:42px;height:42px;padding:0;border:0;background:var(--red-d);color:#fff;box-shadow:var(--border);flex:none}
 .snd svg{width:22px;height:22px}
 .snd[aria-pressed="false"]{color:#ffb1a6}
+.snd.mode{width:auto;min-width:52px;padding:0 9px;font:12px/1 var(--f-px);letter-spacing:1px;color:var(--gold)}
+.snd.mode + .snd{margin-left:8px}
+/* ART mode: the official artwork, smooth (not pixelated), a still picture a little bigger than the 3D sprite */
+img.spr.art{image-rendering:auto;object-fit:contain;-webkit-user-drag:none;user-select:none;filter:drop-shadow(0 4px 0 rgba(0,0,0,.18))}
+.foe .art{position:relative;z-index:1;width:220px;height:200px;margin-bottom:-4px;animation:artin .45s ease-out both}
+.stage .art{position:relative;z-index:1;width:250px;height:220px;margin-bottom:4px;animation:artin .45s ease-out both}
+.avatar .art{width:160px;height:140px}
+@keyframes artin{from{opacity:0;transform:translateY(8px) scale(.96)}to{opacity:1;transform:none}}
 .trainer-chip{display:flex;align-items:center;gap:10px;padding:6px 10px;text-decoration:none;background:var(--red-d);box-shadow:var(--border);font:12px/1.2 var(--f-px);white-space:nowrap;min-width:0}
 .trainer-chip small{display:block;font:13px/1.2 var(--f-thai);color:#ffd1c9;margin-top:4px}
 .trainer-chip .ball,.trainer-chip .ball svg{width:24px;height:24px;flex:none}
@@ -482,6 +490,7 @@ dialog#sheet::backdrop{background:rgba(12,12,22,.75)}
   .hud b{font-size:10px}
   .foe{right:5%;bottom:132px}
   .foe .anim{transform:scale(1.2)}
+  .foe .art{width:170px;height:160px}
   .foe .plat{width:140px}
   .dialog{flex-direction:column;gap:6px;padding:10px 12px}
   .dialog .tw{font-size:15px;min-height:2.6em}
@@ -527,6 +536,7 @@ dialog#sheet::backdrop{background:rgba(12,12,22,.75)}
   .mon{grid-template-columns:1fr;gap:14px;padding:14px}
   .stage{height:230px}
   .stage .anim{transform:scale(1.35)}
+  .stage .art{width:210px;height:185px}
   .grid2{grid-template-columns:1fr}
   .span2{grid-column:auto}
   .kv .span2{grid-column:span 2}
