@@ -497,7 +497,7 @@ function s3Fold(t) { return String(t || '').normalize('NFKD').replace(/[^\x20-\x
 function s3Send(s, mine) {
   const topic = settings.s3topic; if (!topic) return;
   const r = mine[0], sx = r ? ({male: 'M', female: 'F', genderless: 'N'}[r.gender] || 'U') : '';
-  const msg = `PKDX1 id=${s.id} f=${r ? r.formId : s.id} c=${r ? 1 : 0}` + (r ? ` s=${sx} n=${mine.length} g=${s3Fold(game(r.game)?.name || r.game)} d=${r.caughtAt || ''}` : '');
+  const msg = `PKDX1 id=${s.id} f=${r ? r.formId : s.id} c=${r ? 1 : 0}` + (r ? ` s=${sx} n=${mine.length} g=${s3Fold(game(r.game)?.name || r.game)} d=${r.caughtAt || ''}${r.shiny ? ' y=1' : ''}` : '');   // y=1: caught shiny (board shows the shiny sprite)
   const fresh = s3Catch && !!r; s3Catch = false;
   if (msg === s3Last && !fresh) return;
   s3Last = msg;
